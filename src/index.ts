@@ -9,11 +9,10 @@ export interface Queue<E> {
 
 class SimpleQueue<E> implements Queue<E> {
   readonly #processor: Processor<E>;
-  readonly #queue: E[];
+  readonly #queue: E[] = [];
 
   constructor(processor: Processor<E>) {
     this.#processor = processor;
-    this.#queue = [];
   }
 
   #done(): void {
@@ -42,18 +41,14 @@ class PostProcessingQueue<E> implements Queue<E> {
   readonly #processor: Processor<E>;
   readonly #postProcessor: PostProcessor<E>;
   readonly #maxConcurrency: number;
-  readonly #pending: E[];
-  readonly #processing: { id: number; data: E; done: boolean }[];
-  #currentId: number;
+  readonly #pending: E[] = [];
+  readonly #processing: { id: number; data: E; done: boolean }[] = [];
+  #currentId = 0;
 
   constructor(processor: Processor<E>, postProcessor: PostProcessor<E>, maxConcurrency: number) {
     this.#processor = processor;
     this.#postProcessor = postProcessor;
     this.#maxConcurrency = maxConcurrency;
-
-    this.#currentId = 0;
-    this.#pending = [];
-    this.#processing = [];
   }
 
   #nextId(): number {
